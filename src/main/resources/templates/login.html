@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - Placement Portal</title>
+    <!-- Google Fonts & Bootstrap -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --dark-bg: #0f172a;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--dark-bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.15) 0, transparent 50%), 
+                radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.15) 0, transparent 50%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+        }
+
+        .login-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-control {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 12px 16px;
+            transition: all 0.3s;
+        }
+        .form-control:focus {
+            background: rgba(15, 23, 42, 0.8);
+            border-color: #818cf8;
+            color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-submit {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            padding: 14px;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn-submit:hover {
+            opacity: 0.9;
+        }
+
+        .role-btn-group input[type="radio"] {
+            display: none;
+        }
+
+        .role-btn-group label {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .role-btn-group label:first-of-type {
+            border-radius: 12px 0 0 12px;
+        }
+        .role-btn-group label:last-of-type {
+            border-radius: 0 12px 12px 0;
+        }
+
+        .role-btn-group input[type="radio"]:checked + label {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        a {
+            color: #818cf8;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+        .form-label {
+            color: #cbd5e1 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <a href="/" class="fs-3 fw-bold text-white mb-2 d-inline-block"><i class="fa-solid fa-graduation-cap me-2"></i>Placement<span class="text-info">Portal</span></a>
+            <p class="text-muted" id="loginPortalSubtext">Sign in to your account</p>
+            <div id="portalBadgeContainer" class="mb-3"></div>
+        </div>
+
+        <div id="alertBox" class="alert alert-danger d-none" role="alert"></div>
+
+        <form id="loginForm">
+            <!-- Username -->
+            <div class="mb-3">
+                <label class="form-label text-muted fs-7">Username</label>
+                <input type="text" id="username" class="form-control" placeholder="Enter username" required>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1">
+                    <label class="form-label text-muted fs-7 mb-0">Password</label>
+                    <a href="#" class="fs-7 text-info text-decoration-none" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal" id="forgotPasswordLink">Forgot password?</a>
+                </div>
+                <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-submit w-100 mb-4">Sign In</button>
+        </form>
+
+        <div class="text-center">
+            <p class="text-muted fs-7 mb-0">Don't have a profile? <a href="/register" id="registerLink">Register here</a></p>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Pre-fill role based on query parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlRole = urlParams.get('role');
+
+        let intendedRole = "";
+        let portalName = "Unified Portal";
+        let badgeColor = "bg-secondary";
+
+        if (urlRole === 'student') {
+            intendedRole = "ROLE_STUDENT";
+            portalName = "Student Portal";
+            badgeColor = "bg-primary";
+        } else if (urlRole === 'company') {
+            intendedRole = "ROLE_COMPANY";
+            portalName = "Recruiter Portal";
+            badgeColor = "bg-info text-dark";
+        } else if (urlRole === 'admin') {
+            intendedRole = "ROLE_ADMIN";
+            portalName = "Coordinator Admin Portal";
+            badgeColor = "bg-warning text-dark";
+        }
+
+        if (intendedRole) {
+            document.getElementById('portalBadgeContainer').innerHTML = 
+                `<span class="badge ${badgeColor} px-3 py-2 rounded-pill fs-7">${portalName}</span>`;
+            document.getElementById('loginPortalSubtext').textContent = "Sign in to access the " + portalName;
+        }
+
+        if (urlRole === 'company') {
+            document.getElementById('registerLink').href = "/register?role=company";
+        } else {
+            document.getElementById('registerLink').href = "/register?role=student";
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('alertBox');
+            alertBox.classList.add('d-none');
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password, intendedRole })
+                });
+
+                const contentType = response.headers.get("content-type");
+                let data = {};
+                if (contentType && contentType.includes("application/json")) {
+                    data = await response.json();
+                } else {
+                    const text = await response.text();
+                    throw new Error("HTTP " + response.status + ": " + (text || "Non-JSON response from server"));
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Authentication failed');
+                }
+
+                // Store details in localStorage
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('username', data.username);
+                localStorage.setItem('role', data.role);
+                localStorage.setItem('userId', data.userId);
+
+                // Redirect based on role
+                if (data.role === 'ROLE_STUDENT') {
+                    localStorage.setItem('studentId', data.studentId || '');
+                    window.location.href = '/student/dashboard';
+                } else if (data.role === 'ROLE_COMPANY') {
+                    localStorage.setItem('companyId', data.companyId || '');
+                    window.location.href = '/company/dashboard';
+                } else if (data.role === 'ROLE_ADMIN') {
+                    window.location.href = '/admin/dashboard';
+                } else {
+                    throw new Error('Unsupported role: ' + data.role);
+                }
+
+            } catch (err) {
+                alertBox.textContent = err.message;
+                alertBox.classList.remove('d-none');
+            }
+        });
+    </script>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content text-dark" style="border-radius: 20px; overflow: hidden; background: #0f172a; border: 1px solid rgba(255,255,255,0.1);">
+                <div class="modal-header border-0 pb-0" style="background: #0f172a;">
+                    <h5 class="modal-title fw-bold text-white"><i class="fa-solid fa-key me-2 text-info"></i>Recover Password</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-3" style="background: #0f172a;">
+                    <div id="forgotAlert" class="alert alert-success d-none"></div>
+                    <div id="forgotError" class="alert alert-danger d-none"></div>
+                    
+                    <!-- Step 1: Username -->
+                    <div id="recoverStep1">
+                        <div class="mb-4">
+                            <label class="form-label text-muted fs-7">Enter your Username</label>
+                            <input type="text" id="forgotUsername" class="form-control" placeholder="Your account username" required style="background: rgba(15, 23, 42, 0.6); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 16px;">
+                        </div>
+                        <button type="button" class="btn btn-primary w-100" id="btnGetQuestion" style="background: var(--primary-gradient); border: none; padding: 12px; border-radius: 12px; font-weight: 600;">Find Account</button>
+                    </div>
+
+                    <!-- Step 2: Answer & Reset (Initially Hidden) -->
+                    <div id="recoverStep2" class="d-none">
+                        <div class="mb-3">
+                            <label class="form-label text-muted fs-7 fw-bold">Security Question:</label>
+                            <p class="fs-6 fw-bold text-info mb-2" id="displayQuestion"></p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fs-7">Your Answer</label>
+                            <input type="text" id="forgotAnswer" class="form-control" placeholder="Answer to the security question" required style="background: rgba(15, 23, 42, 0.6); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 16px;">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted fs-7">New Password</label>
+                            <input type="password" id="forgotNewPassword" class="form-control" placeholder="Choose a new strong password" required style="background: rgba(15, 23, 42, 0.6); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 16px;">
+                        </div>
+                        <button type="button" class="btn btn-success w-100" id="btnResetPassword" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none; padding: 12px; border-radius: 12px; font-weight: 600;">Reset Password</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Forgot Password Modal Reset / Trigger handlers
+        document.getElementById('forgotPasswordLink').addEventListener('click', function() {
+            document.getElementById('forgotAlert').classList.add('d-none');
+            document.getElementById('forgotError').classList.add('d-none');
+            document.getElementById('recoverStep1').classList.remove('d-none');
+            document.getElementById('recoverStep2').classList.add('d-none');
+            document.getElementById('forgotUsername').value = '';
+            document.getElementById('forgotAnswer').value = '';
+            document.getElementById('forgotNewPassword').value = '';
+        });
+
+        document.getElementById('btnGetQuestion').addEventListener('click', async function() {
+            const username = document.getElementById('forgotUsername').value.trim();
+            const errBox = document.getElementById('forgotError');
+            errBox.classList.add('d-none');
+
+            if (!username) {
+                errBox.textContent = "Please enter your username.";
+                errBox.classList.remove('d-none');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/forgot-password/question?username=' + encodeURIComponent(username));
+                const contentType = res.headers.get("content-type");
+                let data = {};
+                if (contentType && contentType.includes("application/json")) {
+                    data = await res.json();
+                } else {
+                    const text = await res.text();
+                    throw new Error("HTTP " + res.status + ": " + (text || "Account lookup error."));
+                }
+                if (!res.ok) throw new Error(data.error || "Could not retrieve question.");
+
+                document.getElementById('displayQuestion').textContent = data.question;
+                document.getElementById('recoverStep1').classList.add('d-none');
+                document.getElementById('recoverStep2').classList.remove('d-none');
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove('d-none');
+            }
+        });
+
+        document.getElementById('btnResetPassword').addEventListener('click', async function() {
+            const username = document.getElementById('forgotUsername').value.trim();
+            const securityAnswer = document.getElementById('forgotAnswer').value.trim();
+            const newPassword = document.getElementById('forgotNewPassword').value;
+
+            const errBox = document.getElementById('forgotError');
+            const successBox = document.getElementById('forgotAlert');
+            errBox.classList.add('d-none');
+            successBox.classList.add('d-none');
+
+            if (!securityAnswer || !newPassword) {
+                errBox.textContent = "Please enter answer and new password.";
+                errBox.classList.remove('d-none');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/forgot-password/reset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, securityAnswer, newPassword })
+                });
+                const contentType = res.headers.get("content-type");
+                let data = {};
+                if (contentType && contentType.includes("application/json")) {
+                    data = await res.json();
+                } else {
+                    const text = await res.text();
+                    throw new Error("HTTP " + res.status + ": " + (text || "Password reset error."));
+                }
+                if (!res.ok) throw new Error(data.error || "Password reset failed.");
+
+                successBox.textContent = "Password reset successfully! You can now log in.";
+                successBox.classList.remove('d-none');
+                document.getElementById('recoverStep2').classList.add('d-none');
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>

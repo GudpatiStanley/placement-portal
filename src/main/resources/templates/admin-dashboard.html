@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Coordinator Admin - Placement Portal</title>
+    <!-- Google Fonts & Bootstrap -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            --accent-gradient: linear-gradient(135deg, #f59e0b 0%, #e11d48 100%);
+            --dark-blue: #0f172a;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+
+        .navbar {
+            background: var(--dark-blue);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-header {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            padding: 40px 0;
+            border-radius: 0 0 24px 24px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            background: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .nav-pills .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 10px 20px;
+            transition: all 0.3s;
+        }
+        .nav-pills .nav-link.active {
+            background: var(--accent-gradient);
+            color: #ffffff;
+        }
+        .nav-pills .nav-link:hover:not(.active) {
+            background-color: rgba(225, 29, 72, 0.08);
+            color: #e11d48;
+        }
+
+        .metric-card {
+            border-radius: 16px;
+            color: white;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .metric-blue { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .metric-green { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
+        .metric-amber { background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%); }
+        .metric-red { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+        .status-applied { background-color: #fef3c7; color: #d97706; }
+        .status-shortlisted { background-color: #dbeafe; color: #2563eb; }
+        .status-selected { background-color: #dcfce7; color: #15803d; }
+        .status-rejected { background-color: #fee2e2; color: #b91c1c; }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/admin/dashboard"><i class="fa-solid fa-graduation-cap me-2"></i>Coordinator<span class="text-warning">Portal</span></a>
+            <div class="ms-auto d-flex align-items-center">
+                <span class="text-light me-3 d-none d-md-inline" id="adminHeaderName">Loading Coordinator...</span>
+                <button onclick="handleLogout()" class="btn btn-outline-danger btn-sm px-3 rounded-pill">Sign Out</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Banner -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold mb-2">Campus Placement Board</h2>
+                    <p class="mb-0 opacity-75">Streamline campaigns, monitor outcomes, and output summaries</p>
+                </div>
+                <button onclick="downloadReport()" class="btn btn-warning fw-semibold px-4 py-2 rounded-pill shadow-sm"><i class="fa-solid fa-download me-2"></i>Download placement-report.csv</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mb-5">
+        
+        <!-- Metrics Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="metric-card metric-blue shadow-sm">
+                    <div>
+                        <h6 class="text-uppercase opacity-75 mb-1 fs-8">Total Students</h6>
+                        <h3 class="fw-bold mb-0" id="statStudents">0</h3>
+                    </div>
+                    <i class="fa-solid fa-user-graduate fs-1 opacity-50"></i>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card metric-green shadow-sm">
+                    <div>
+                        <h6 class="text-uppercase opacity-75 mb-1 fs-8">Placement Rate</h6>
+                        <h3 class="fw-bold mb-0" id="statRate">0.0%</h3>
+                    </div>
+                    <i class="fa-solid fa-chart-line fs-1 opacity-50"></i>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card metric-amber shadow-sm">
+                    <div>
+                        <h6 class="text-uppercase opacity-75 mb-1 fs-8">Active Partners</h6>
+                        <h3 class="fw-bold mb-0" id="statCompanies">0</h3>
+                    </div>
+                    <i class="fa-solid fa-building-flag fs-1 opacity-50"></i>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card metric-red shadow-sm">
+                    <div>
+                        <h6 class="text-uppercase opacity-75 mb-1 fs-8">Total Vacancies</h6>
+                        <h3 class="fw-bold mb-0" id="statJobs">0</h3>
+                    </div>
+                    <i class="fa-solid fa-briefcase fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Sidebar tabs -->
+            <div class="col-lg-3">
+                <div class="card p-3 shadow-sm">
+                    <div class="nav flex-column nav-pills" id="admin-tabs" role="tablist">
+                        <button class="nav-link active mb-2 text-start" id="tab-students" data-bs-toggle="pill" data-bs-target="#panel-students" type="button"><i class="fa-solid fa-user-graduate me-2"></i>Manage Students</button>
+                        <button class="nav-link mb-2 text-start" id="tab-companies" data-bs-toggle="pill" data-bs-target="#panel-companies" type="button"><i class="fa-solid fa-building me-2"></i>Recruiting Companies</button>
+                        <button class="nav-link mb-2 text-start" id="tab-applications" data-bs-toggle="pill" data-bs-target="#panel-applications" type="button"><i class="fa-solid fa-envelope-open-text me-2"></i>Job Applications</button>
+                        <button class="nav-link mb-2 text-start" id="tab-addstudent" data-bs-toggle="pill" data-bs-target="#panel-addstudent" type="button"><i class="fa-solid fa-user-plus me-2"></i>Enroll Student</button>
+                        <button class="nav-link text-start" id="tab-addcompany" data-bs-toggle="pill" data-bs-target="#panel-addcompany" type="button"><i class="fa-solid fa-folder-plus me-2"></i>Enroll Partner</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Panels -->
+            <div class="col-lg-9">
+                <div class="tab-content">
+                    
+                    <!-- PANEL: MANAGE STUDENTS -->
+                    <div class="tab-pane fade show active" id="panel-students" role="tabpanel">
+                        <div class="card p-4 shadow-sm">
+                            <h4 class="fw-bold mb-4">Student Roster</h4>
+                            
+                            <!-- Filter box -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-5">
+                                    <input type="text" id="searchStudQuery" class="form-control" placeholder="Search by name or skills...">
+                                </div>
+                                <div class="col-md-3">
+                                    <select id="searchStudPlaced" class="form-select">
+                                        <option value="">All Statuses</option>
+                                        <option value="true">Placed Only</option>
+                                        <option value="false">Unplaced Only</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="number" id="searchStudCgpa" class="form-control" step="0.1" placeholder="Min CGPA">
+                                </div>
+                                <div class="col-md-2">
+                                    <button onclick="loadStudents(0)" class="btn btn-dark w-100">Filter</button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>CGPA</th>
+                                            <th>Skills</th>
+                                            <th>Parsed Skills</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="studentsTableBody">
+                                        <!-- Dynamically Loaded -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Pagination Controls -->
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <button id="studPrevBtn" class="btn btn-outline-secondary btn-sm px-3 rounded-pill" onclick="prevStudPage()" disabled>Previous</button>
+                                <span id="studPageInfo" class="fw-semibold text-muted">Page 1 of 1</span>
+                                <button id="studNextBtn" class="btn btn-outline-secondary btn-sm px-3 rounded-pill" onclick="nextStudPage()" disabled>Next</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: RECRUITING COMPANIES -->
+                    <div class="tab-pane fade" id="panel-companies" role="tabpanel">
+                        <div class="card p-4 shadow-sm">
+                            <h4 class="fw-bold mb-4">Corporate Partners</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Company Name</th>
+                                            <th>Corporate Email</th>
+                                            <th>Website URL</th>
+                                            <th>Company Summary</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="companiesTableBody">
+                                        <!-- Dynamically Loaded -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: JOB APPLICATIONS -->
+                    <div class="tab-pane fade" id="panel-applications" role="tabpanel">
+                        <div class="card p-4 shadow-sm">
+                            <h4 class="fw-bold mb-4">All Application Campaigns</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Applicant</th>
+                                            <th>Job Role</th>
+                                            <th>Company</th>
+                                            <th>Applied Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="applicationsTableBody">
+                                        <!-- Dynamically Loaded -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: ENROLL STUDENT -->
+                    <div class="tab-pane fade" id="panel-addstudent" role="tabpanel">
+                        <div class="card p-4 shadow-sm">
+                            <h4 class="fw-bold mb-4">Enroll New Student Account</h4>
+                            <div id="addStudentAlert" class="alert alert-success d-none">Student successfully enrolled!</div>
+                            
+                            <form id="addStudentForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label text-muted fs-7">Choose Username</label>
+                                        <input type="text" id="addStudUser" class="form-control" placeholder="e.g. jason" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label text-muted fs-7">Choose Password</label>
+                                        <input type="password" id="addStudPass" class="form-control" placeholder="e.g. pass123" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label text-muted fs-7">Full Name</label>
+                                        <input type="text" id="addStudName" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label text-muted fs-7">Email Address</label>
+                                        <input type="email" id="addStudEmail" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label text-muted fs-7">Phone Number</label>
+                                        <input type="text" id="addStudPhone" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label text-muted fs-7">Current CGPA</label>
+                                        <input type="number" id="addStudCgpa" class="form-control" step="0.01" min="0" max="10" required>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label text-muted fs-7">Technical Skills (comma-separated)</label>
+                                    <input type="text" id="addStudSkills" class="form-control">
+                                </div>
+                                <button type="submit" class="btn btn-warning px-4 py-2 rounded-3 text-dark fw-bold">Enroll Student</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: ENROLL PARTNER -->
+                    <div class="tab-pane fade" id="panel-addcompany" role="tabpanel">
+                        <div class="card p-4 shadow-sm">
+                            <h4 class="fw-bold mb-4">Enroll New Recruiting Recruiter Partner</h4>
+                            <div id="addCompanyAlert" class="alert alert-success d-none">Recruiting Partner successfully enrolled!</div>
+
+                            <form id="addCompanyForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label text-muted fs-7">Choose Username</label>
+                                        <input type="text" id="addCompUser" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label text-muted fs-7">Choose Password</label>
+                                        <input type="password" id="addCompPass" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label text-muted fs-7">Company Name</label>
+                                        <input type="text" id="addCompName" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label text-muted fs-7">Recruitment Email</label>
+                                        <input type="email" id="addCompEmail" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted fs-7">Corporate Website URL</label>
+                                    <input type="url" id="addCompWeb" class="form-control" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label text-muted fs-7">Company Description</label>
+                                    <textarea id="addCompDesc" class="form-control" rows="3" placeholder="Brief info..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-warning px-4 py-2 rounded-3 text-dark fw-bold">Enroll Partner</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Modal for Scheduling Interview -->
+    <div class="modal fade" id="scheduleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content text-dark" style="border-radius: 20px;">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Schedule Coordinator Interview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="scheduleForm">
+                        <input type="hidden" id="modalAppId">
+                        <div class="mb-3">
+                            <label class="form-label text-muted fs-7">Candidate Name</label>
+                            <input type="text" id="modalStudentName" class="form-control" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fs-7">Interview Date & Time</label>
+                            <input type="datetime-local" id="modalDate" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fs-7">Location Link / Venue Room</label>
+                            <input type="text" id="modalLocation" class="form-control" placeholder="e.g. Google Meet Link" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 py-2 rounded-3 text-dark fw-bold">Confirm Schedule</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+
+        let currentStudPage = 0;
+        const studPageSize = 10;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAdminStats();
+            loadStudents(0);
+            loadCompanies();
+            loadApplications();
+        });
+
+        function handleLogout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+
+        async function loadAdminStats() {
+            try {
+                const res = await fetch('/api/admin/stats', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                
+                document.getElementById('statStudents').textContent = data.totalStudents;
+                document.getElementById('statRate').textContent = data.placementPercentage.toFixed(1) + '%';
+                document.getElementById('statCompanies').textContent = data.totalCompanies;
+                document.getElementById('statJobs').textContent = data.totalJobs;
+                
+                document.getElementById('adminHeaderName').textContent = localStorage.getItem('username') || 'Admin';
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadStudents(page) {
+            currentStudPage = page;
+            const query = document.getElementById('searchStudQuery').value;
+            const placed = document.getElementById('searchStudPlaced').value;
+            const minCgpa = document.getElementById('searchStudCgpa').value;
+
+            let url = `/api/admin/students?page=${page}&size=${studPageSize}`;
+            if (query) url += `&query=${encodeURIComponent(query)}`;
+            if (placed) url += `&placed=${placed}`;
+            if (minCgpa) url += `&minCgpa=${minCgpa}`;
+
+            try {
+                const res = await fetch(url, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+
+                const tableBody = document.getElementById('studentsTableBody');
+                tableBody.innerHTML = '';
+
+                if (!data.content || data.content.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No students found.</td></tr>';
+                    return;
+                }
+
+                data.content.forEach(s => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>
+                            <div class="fw-bold">${s.name}</div>
+                            <div class="text-muted fs-8">${s.email} | ${s.phone}</div>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">${s.cgpa}</span></td>
+                        <td>${s.skills ? s.skills.split(',').map(sk => `<span class="skill-tag">${sk.trim()}</span>`).join('') : 'None'}</td>
+                        <td><span class="text-success fw-semibold fs-7">${s.resumeSkills || 'N/A'}</span></td>
+                        <td>
+                            <span class="badge ${s.placed ? 'bg-success' : 'bg-secondary'}">
+                                ${s.placed ? 'Placed' : 'Unplaced'}
+                            </span>
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+
+                document.getElementById('studPrevBtn').disabled = data.first;
+                document.getElementById('studNextBtn').disabled = data.last;
+                document.getElementById('studPageInfo').textContent = `Page ${data.number + 1} of ${data.totalPages}`;
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function prevStudPage() {
+            if (currentStudPage > 0) loadStudents(currentStudPage - 1);
+        }
+
+        function nextStudPage() {
+            loadStudents(currentStudPage + 1);
+        }
+
+        async function loadCompanies() {
+            try {
+                const res = await fetch('/api/admin/companies', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const companies = await res.json();
+
+                const tableBody = document.getElementById('companiesTableBody');
+                tableBody.innerHTML = '';
+
+                if (companies.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No companies enrolled.</td></tr>';
+                    return;
+                }
+
+                companies.forEach(c => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="fw-bold">${c.name}</td>
+                        <td>${c.email}</td>
+                        <td><a href="${c.website}" target="_blank">${c.website}</a></td>
+                        <td class="text-muted fs-7">${c.description}</td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadApplications() {
+            try {
+                const res = await fetch('/api/admin/applications', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const apps = await res.json();
+
+                const tableBody = document.getElementById('applicationsTableBody');
+                tableBody.innerHTML = '';
+
+                if (apps.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No applications found.</td></tr>';
+                    return;
+                }
+
+                apps.forEach(app => {
+                    let statusClass = 'status-applied';
+                    if (app.status === 'SHORTLISTED') statusClass = 'status-shortlisted';
+                    if (app.status === 'SELECTED') statusClass = 'status-selected';
+                    if (app.status === 'REJECTED') statusClass = 'status-rejected';
+
+                    let action = '';
+                    if (app.status === 'APPLIED') {
+                        action = `<button onclick="openScheduleModal(${app.id}, '${app.student.name}')" class="btn btn-outline-primary btn-sm rounded-pill"><i class="fa-solid fa-calendar me-1"></i>Shortlist</button>`;
+                    } else {
+                        action = `<span class="text-muted fs-8">Locked</span>`;
+                    }
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>
+                            <div class="fw-bold">${app.student.name}</div>
+                            <div class="text-muted fs-8">CGPA: ${app.student.cgpa}</div>
+                        </td>
+                        <td>${app.job.title}</td>
+                        <td>${app.job.company.name}</td>
+                        <td>${app.appliedDate}</td>
+                        <td><span class="status-badge ${statusClass}">${app.status}</span></td>
+                        <td>${action}</td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Add Student Account
+        document.getElementById('addStudentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('addStudentAlert');
+            alertBox.classList.add('d-none');
+
+            const payload = {
+                username: document.getElementById('addStudUser').value.trim(),
+                password: document.getElementById('addStudPass').value,
+                name: document.getElementById('addStudName').value.trim(),
+                email: document.getElementById('addStudEmail').value.trim(),
+                phone: document.getElementById('addStudPhone').value.trim(),
+                cgpa: parseFloat(document.getElementById('addStudCgpa').value),
+                skills: document.getElementById('addStudSkills').value.trim()
+            };
+
+            try {
+                const res = await fetch('/api/auth/register/student', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Enrollment failed");
+                alertBox.classList.remove('d-none');
+                document.getElementById('addStudentForm').reset();
+                loadStudents(0);
+                loadAdminStats();
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        // Add Recruiter Account
+        document.getElementById('addCompanyForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('addCompanyAlert');
+            alertBox.classList.add('d-none');
+
+            const payload = {
+                username: document.getElementById('addCompUser').value.trim(),
+                password: document.getElementById('addCompPass').value,
+                name: document.getElementById('addCompName').value.trim(),
+                email: document.getElementById('addCompEmail').value.trim(),
+                website: document.getElementById('addCompWeb').value.trim(),
+                description: document.getElementById('addCompDesc').value.trim()
+            };
+
+            try {
+                const res = await fetch('/api/auth/register/company', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Enrollment failed");
+                alertBox.classList.remove('d-none');
+                document.getElementById('addCompanyForm').reset();
+                loadCompanies();
+                loadAdminStats();
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        function openScheduleModal(appId, name) {
+            document.getElementById('modalAppId').value = appId;
+            document.getElementById('modalStudentName').value = name;
+            const modal = new bootstrap.Modal(document.getElementById('scheduleModal'));
+            modal.show();
+        }
+
+        document.getElementById('scheduleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const applicationId = document.getElementById('modalAppId').value;
+            const interviewDate = document.getElementById('modalDate').value;
+            const location = document.getElementById('modalLocation').value.trim();
+
+            try {
+                const res = await fetch('/api/admin/interviews/schedule', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ applicationId, interviewDate, location })
+                });
+                if (!res.ok) throw new Error("Could not schedule interview");
+
+                const modalEl = document.getElementById('scheduleModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+
+                document.getElementById('scheduleForm').reset();
+
+                alert("Interview scheduled successfully!");
+                loadApplications();
+                loadAdminStats();
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        // Download Report
+        async function downloadReport() {
+            try {
+                const res = await fetch('/api/admin/report', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) throw new Error("Could not fetch CSV report");
+                
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'placement-report.csv';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+    </script>
+</body>
+</html>

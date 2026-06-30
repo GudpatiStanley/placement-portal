@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard - Placement Portal</title>
+    <!-- Google Fonts & Bootstrap -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #06b6d4;
+            --primary-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            --dark-blue: #0f172a;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+
+        .navbar {
+            background: var(--dark-blue);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff;
+            padding: 40px 0;
+            border-radius: 0 0 24px 24px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            background: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .nav-pills .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 10px 20px;
+            transition: all 0.3s;
+        }
+        .nav-pills .nav-link.active {
+            background: var(--primary-gradient);
+            color: #ffffff;
+        }
+        .nav-pills .nav-link:hover:not(.active) {
+            background-color: rgba(6, 182, 212, 0.08);
+            color: var(--primary-color);
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+        .status-applied { background-color: #fef3c7; color: #d97706; }
+        .status-shortlisted { background-color: #dbeafe; color: #2563eb; }
+        .status-selected { background-color: #dcfce7; color: #15803d; }
+        .status-rejected { background-color: #fee2e2; color: #b91c1c; }
+
+        .skill-tag {
+            background: #e2e8f0;
+            color: #475569;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/company/dashboard"><i class="fa-solid fa-graduation-cap me-2"></i>Recruiter<span class="text-info">Dashboard</span></a>
+            <div class="ms-auto d-flex align-items-center">
+                <span class="text-light me-3 d-none d-md-inline" id="recruiterHeaderName">Loading...</span>
+                <button onclick="handleLogout()" class="btn btn-outline-danger btn-sm px-3 rounded-pill">Sign Out</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Banner -->
+    <div class="dashboard-header">
+        <div class="container">
+            <h2 class="fw-bold mb-2" id="companyWelcomeName">Company Recruiting</h2>
+            <p class="mb-0 opacity-75" id="companyWebsiteLink">Website: Loading...</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mb-5">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3">
+                <div class="card p-3 shadow-sm">
+                    <div class="nav flex-column nav-pills" id="company-tabs" role="tablist">
+                        <button class="nav-link active mb-2 text-start" id="tab-post" data-bs-toggle="pill" data-bs-target="#panel-post" type="button"><i class="fa-solid fa-square-plus me-2"></i>Post Vacancy</button>
+                        <button class="nav-link mb-2 text-start" id="tab-applicants" data-bs-toggle="pill" data-bs-target="#panel-applicants" type="button"><i class="fa-solid fa-user-group me-2"></i>Review Applicants</button>
+                        <button class="nav-link mb-2 text-start" id="tab-jobs" data-bs-toggle="pill" data-bs-target="#panel-jobs" type="button"><i class="fa-solid fa-briefcase me-2"></i>Posted Openings</button>
+                        <button class="nav-link mb-2 text-start" id="tab-interviews" data-bs-toggle="pill" data-bs-target="#panel-interviews" type="button"><i class="fa-solid fa-clock me-2"></i>Interviews</button>
+                        <button class="nav-link text-start" id="tab-security" data-bs-toggle="pill" data-bs-target="#panel-security" type="button"><i class="fa-solid fa-shield-halved me-2"></i>Security</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="col-lg-9">
+                <div class="tab-content">
+                    
+                    <!-- PANEL: POST JOB -->
+                    <div class="tab-pane fade show active" id="panel-post" role="tabpanel">
+                        <div class="card p-4 shadow-sm">
+                            <h4 class="fw-bold mb-4">Post a New Job Opening</h4>
+                            <div id="jobAlert" class="alert alert-success d-none">Job posting successfully created!</div>
+                            
+                            <form id="jobForm">
+                                <div class="row">
+                                    <div class="col-md-8 mb-3">
+                                        <label class="form-label text-muted fs-7">Job Title</label>
+                                        <input type="text" id="jobTitle" class="form-control" placeholder="e.g. Associate Software Engineer" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label text-muted fs-7">Salary Package (LPA)</label>
+                                        <input type="number" id="jobSalary" class="form-control" step="0.01" placeholder="e.g. 12.0" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                     <div class="col-md-6 mb-3">
+                                         <label class="form-label text-muted fs-7">Job Location</label>
+                                         <input type="text" id="jobLocation" class="form-control" placeholder="e.g. Bangalore, India" required>
+                                     </div>
+                                     <div class="col-md-6 mb-3">
+                                         <label class="form-label text-muted fs-7">Key Requirements (comma-separated)</label>
+                                         <input type="text" id="jobRequirements" class="form-control" placeholder="e.g. Java, Spring, SQL" required>
+                                     </div>
+                                 </div>
+                                 <div class="row">
+                                     <div class="col-md-6 mb-4">
+                                         <label class="form-label text-muted fs-7">Application Deadline (Expiry Date)</label>
+                                         <input type="date" id="jobExpiryDate" class="form-control">
+                                         <small class="text-muted" style="font-size: 0.7rem;">Defaults to 30 days from posting if left empty</small>
+                                     </div>
+                                 </div>
+                                 <div class="mb-4">
+                                     <label class="form-label text-muted fs-7">Job Description</label>
+                                     <textarea id="jobDescription" class="form-control" rows="4" placeholder="Describe the responsibilities, perks, and daily workflow..." required></textarea>
+                                 </div>
+                                 <button type="submit" class="btn btn-primary px-4 py-2 rounded-3" style="background: var(--primary-gradient); border: none;">Publish Vacancy</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: REVIEW APPLICANTS -->
+                    <div class="tab-pane fade" id="panel-applicants" role="tabpanel">
+                        <div class="card p-4 shadow-sm">
+                            <h4 class="fw-bold mb-4">Candidate Application Desk</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Applicant</th>
+                                            <th>Job Role</th>
+                                            <th>CGPA</th>
+                                            <th>Resume & Parsed Skills</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="applicantsTableBody">
+                                        <!-- Dynamically Loaded -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: POSTED OPENINGS -->
+                     <div class="tab-pane fade" id="panel-jobs" role="tabpanel">
+                         <div class="card p-4 shadow-sm mb-4">
+                             <h4 class="fw-bold mb-3">Active Job Openings</h4>
+                             <p class="text-muted fs-7 mb-4">These vacancies are currently active and accepting applications from students.</p>
+                             <div class="table-responsive">
+                                 <table class="table table-hover align-middle">
+                                     <thead class="table-light">
+                                         <tr>
+                                             <th>Job Role</th>
+                                             <th>Location</th>
+                                             <th>Salary Package</th>
+                                             <th>Requirements</th>
+                                             <th>Posted Date</th>
+                                             <th>Deadline</th>
+                                         </tr>
+                                     </thead>
+                                     <tbody id="activeJobsTableBody">
+                                         <!-- Dynamically Loaded -->
+                                     </tbody>
+                                 </table>
+                             </div>
+                         </div>
+
+                         <div class="card p-4 shadow-sm">
+                             <h4 class="fw-bold mb-3 text-danger">Expired/Closed Vacancies</h4>
+                             <p class="text-muted fs-7 mb-4">These vacancies have passed their deadline and are no longer visible to students.</p>
+                             <div class="table-responsive">
+                                 <table class="table table-hover align-middle">
+                                     <thead class="table-light">
+                                         <tr>
+                                             <th>Job Role</th>
+                                             <th>Location</th>
+                                             <th>Salary Package</th>
+                                             <th>Requirements</th>
+                                             <th>Posted Date</th>
+                                             <th>Expired Date</th>
+                                         </tr>
+                                     </thead>
+                                     <tbody id="expiredJobsTableBody">
+                                         <!-- Dynamically Loaded -->
+                                     </tbody>
+                                 </table>
+                             </div>
+                         </div>
+                     </div>
+
+                    <!-- PANEL: INTERVIEWS -->
+                    <div class="tab-pane fade" id="panel-interviews" role="tabpanel">
+                        <div class="card p-4 shadow-sm">
+                            <h4 class="fw-bold mb-4">Recruiting Interviews</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Applicant</th>
+                                            <th>Job Role</th>
+                                            <th>Date & Time</th>
+                                            <th>Location / Link</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="interviewsTableBody">
+                                        <!-- Dynamically Loaded -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: SECURITY -->
+                    <div class="tab-pane fade" id="panel-security" role="tabpanel">
+                        <div class="card p-4 shadow-sm" style="max-width: 500px;">
+                            <h4 class="fw-bold mb-4">Change Password</h4>
+                            <div id="securityAlert" class="alert alert-success d-none">Password changed successfully!</div>
+                            <div id="securityError" class="alert alert-danger d-none"></div>
+                            
+                            <form id="changePasswordForm">
+                                <div class="mb-3">
+                                    <label class="form-label text-muted fs-7">Current Password</label>
+                                    <input type="password" id="oldPassword" class="form-control" required style="border-radius: 12px; padding: 12px 16px;">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted fs-7">New Password</label>
+                                    <input type="password" id="newPassword" class="form-control" required style="border-radius: 12px; padding: 12px 16px;">
+                                    <div class="mt-2 text-muted" id="pwdStrengthText">Password Strength: <span class="badge bg-secondary">Unknown</span></div>
+                                </div>
+                                <button type="submit" class="btn btn-primary px-4 py-2 rounded-3" style="background: var(--primary-gradient); border: none;">Update Password</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Modal for Scheduling Interview -->
+    <div class="modal fade" id="scheduleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content text-dark" style="border-radius: 20px;">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Schedule Candidate Interview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="scheduleForm">
+                        <input type="hidden" id="modalAppId">
+                        <div class="mb-3">
+                            <label class="form-label text-muted fs-7">Candidate Name</label>
+                            <input type="text" id="modalStudentName" class="form-control" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fs-7">Interview Date & Time</label>
+                            <input type="datetime-local" id="modalDate" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fs-7">Meet Link / Room Location</label>
+                            <input type="text" id="modalLocation" class="form-control" placeholder="e.g. Google Meet Link" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 rounded-3" style="background: var(--primary-gradient); border: none;">Save & Schedule</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCompanyProfile();
+            loadJobs();
+            loadApplicants();
+            loadInterviews();
+        });
+
+        function handleLogout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+
+        async function loadCompanyProfile() {
+            try {
+                const res = await fetch('/api/company/profile', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error("Could not load profile");
+
+                document.getElementById('recruiterHeaderName').textContent = data.name || data.user.username;
+                document.getElementById('companyWelcomeName').textContent = data.name || 'Recruiter Portal';
+                document.getElementById('companyWebsiteLink').innerHTML = `<i class="fa-solid fa-globe me-2 text-info"></i><a href="${data.website}" target="_blank" class="text-white">${data.website}</a>`;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Handle Job Posting Form
+        document.getElementById('jobForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('jobAlert');
+            alertBox.classList.add('d-none');
+
+            const payload = {
+                title: document.getElementById('jobTitle').value.trim(),
+                description: document.getElementById('jobDescription').value.trim(),
+                requirements: document.getElementById('jobRequirements').value.trim(),
+                salaryPackage: parseFloat(document.getElementById('jobSalary').value),
+                location: document.getElementById('jobLocation').value.trim(),
+                expiryDate: document.getElementById('jobExpiryDate').value
+            };
+
+            try {
+                const res = await fetch('/api/company/jobs', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error("Posting failed");
+                alertBox.classList.remove('d-none');
+                document.getElementById('jobForm').reset();
+                loadJobs();
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        async function loadJobs() {
+            try {
+                const res = await fetch('/api/company/jobs', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const jobs = await res.json();
+                
+                const activeBody = document.getElementById('activeJobsTableBody');
+                const expiredBody = document.getElementById('expiredJobsTableBody');
+                activeBody.innerHTML = '';
+                expiredBody.innerHTML = '';
+
+                let activeCount = 0;
+                let expiredCount = 0;
+
+                jobs.forEach(job => {
+                    let reqs = '';
+                    if (job.requirements) {
+                        job.requirements.split(',').forEach(r => {
+                            reqs += `<span class="skill-tag">${r.trim()}</span>`;
+                        });
+                    }
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="fw-bold">${job.title}</td>
+                        <td>${job.location}</td>
+                        <td><span class="badge bg-light text-dark border px-2 py-1">${job.salaryPackage} LPA</span></td>
+                        <td>${reqs}</td>
+                        <td>${job.postedDate}</td>
+                        <td><span class="text-muted fs-8">${job.expiryDate || 'N/A'}</span></td>
+                    `;
+                    
+                    if (job.active) {
+                        activeBody.appendChild(tr);
+                        activeCount++;
+                    } else {
+                        expiredBody.appendChild(tr);
+                        expiredCount++;
+                    }
+                });
+
+                if (activeCount === 0) {
+                    activeBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No active job openings.</td></tr>';
+                }
+                if (expiredCount === 0) {
+                    expiredBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No expired vacancies.</td></tr>';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadApplicants() {
+            try {
+                const res = await fetch('/api/company/applicants', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const apps = await res.json();
+                
+                const tableBody = document.getElementById('applicantsTableBody');
+                tableBody.innerHTML = '';
+
+                if (apps.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No candidate applications yet.</td></tr>';
+                    return;
+                }
+
+                apps.forEach(app => {
+                    let statusClass = 'status-applied';
+                    if (app.status === 'SHORTLISTED') statusClass = 'status-shortlisted';
+                    if (app.status === 'SELECTED') statusClass = 'status-selected';
+                    if (app.status === 'REJECTED') statusClass = 'status-rejected';
+
+                    let actions = '';
+                    if (app.status === 'APPLIED') {
+                        actions = `
+                            <button onclick="openScheduleModal(${app.id}, '${app.student.name}')" class="btn btn-outline-primary btn-sm px-2 me-1"><i class="fa-solid fa-calendar me-1"></i>Shortlist</button>
+                            <button onclick="updateStatus(${app.id}, 'REJECTED')" class="btn btn-outline-danger btn-sm px-2"><i class="fa-solid fa-times me-1"></i>Reject</button>
+                        `;
+                    } else if (app.status === 'SHORTLISTED') {
+                        actions = `
+                            <button onclick="updateStatus(${app.id}, 'SELECTED')" class="btn btn-success btn-sm px-2 me-1"><i class="fa-solid fa-check me-1"></i>Select</button>
+                            <button onclick="updateStatus(${app.id}, 'REJECTED')" class="btn btn-outline-danger btn-sm px-2"><i class="fa-solid fa-times me-1"></i>Reject</button>
+                        `;
+                    } else {
+                        actions = `<span class="text-muted fs-8">Closed</span>`;
+                    }
+
+                    let resumeLink = '';
+                    if (app.student.resumePath) {
+                        const fileName = app.student.resumePath.split(/[\\/]/).pop();
+                        resumeLink = `<a href="/uploads/${fileName}" target="_blank" class="btn btn-outline-danger btn-sm py-1 px-2 fs-8 rounded-3 mb-1"><i class="fa-solid fa-file-pdf me-1"></i>View Resume</a>`;
+                    } else {
+                        resumeLink = `<span class="badge bg-secondary fs-8">No Resume</span>`;
+                    }
+                    const skillsText = app.student.resumeSkills || app.student.skills || 'None';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>
+                            <div class="fw-bold">${app.student.name}</div>
+                            <div class="text-muted fs-8">${app.student.email}</div>
+                        </td>
+                        <td>${app.job.title}</td>
+                        <td><span class="badge bg-indigo-500" style="background-color: #6366f1;">${app.student.cgpa}</span></td>
+                        <td>
+                            <div class="mb-1">${resumeLink}</div>
+                            <div style="max-width: 250px; font-size: 0.75rem;" class="text-muted text-wrap">${skillsText}</div>
+                        </td>
+                        <td><span class="status-badge ${statusClass}">${app.status}</span></td>
+                        <td>${actions}</td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function updateStatus(applicationId, status) {
+            if (!confirm(`Are you sure you want to update candidate status to ${status}?`)) return;
+            try {
+                const res = await fetch('/api/company/applicants/status', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ applicationId, status })
+                });
+                if (!res.ok) throw new Error("Could not update status");
+                loadApplicants();
+                loadInterviews();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function openScheduleModal(appId, name) {
+            document.getElementById('modalAppId').value = appId;
+            document.getElementById('modalStudentName').value = name;
+            const modal = new bootstrap.Modal(document.getElementById('scheduleModal'));
+            modal.show();
+        }
+
+        document.getElementById('scheduleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const applicationId = document.getElementById('modalAppId').value;
+            const interviewDate = document.getElementById('modalDate').value;
+            const location = document.getElementById('modalLocation').value.trim();
+
+            try {
+                const res = await fetch('/api/company/interviews/schedule', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ applicationId, interviewDate, location })
+                });
+                if (!res.ok) throw new Error("Could not schedule interview");
+                
+                // Hide modal
+                const modalEl = document.getElementById('scheduleModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+
+                // reset form
+                document.getElementById('scheduleForm').reset();
+
+                alert("Interview scheduled successfully!");
+                loadApplicants();
+                loadInterviews();
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        async function loadInterviews() {
+            try {
+                const res = await fetch('/api/company/interviews', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const interviews = await res.json();
+
+                const tableBody = document.getElementById('interviewsTableBody');
+                tableBody.innerHTML = '';
+
+                if (interviews.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No scheduled interviews.</td></tr>';
+                    return;
+                }
+
+                interviews.forEach(iv => {
+                    const tr = document.createElement('tr');
+                    const locationHtml = iv.locationOrLink.startsWith('http')
+                        ? `<a href="${iv.locationOrLink}" target="_blank">${iv.locationOrLink}</a>`
+                        : iv.locationOrLink;
+                    
+                    tr.innerHTML = `
+                        <td class="fw-bold">${iv.application.student.name}</td>
+                        <td>${iv.application.job.title}</td>
+                        <td>${iv.interviewDate.replace('T', ' ')}</td>
+                        <td>${locationHtml}</td>
+                        <td><span class="badge bg-warning text-dark">${iv.status}</span></td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Change Password Form Listener
+        document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('securityAlert');
+            const errorBox = document.getElementById('securityError');
+            alertBox.classList.add('d-none');
+            errorBox.classList.add('d-none');
+
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            try {
+                const res = await fetch('/api/company/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ oldPassword, newPassword })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Failed to update password");
+                
+                alertBox.classList.remove('d-none');
+                document.getElementById('changePasswordForm').reset();
+                document.getElementById('pwdStrengthText').innerHTML = 'Password Strength: <span class="badge bg-secondary">Unknown</span>';
+            } catch (err) {
+                errorBox.textContent = err.message;
+                errorBox.classList.remove('d-none');
+            }
+        });
+
+        // Dynamic Password Strength check
+        document.getElementById('newPassword').addEventListener('input', function() {
+            const val = this.value;
+            const pwdStrengthText = document.getElementById('pwdStrengthText');
+            if (!val) {
+                pwdStrengthText.innerHTML = 'Password Strength: <span class="badge bg-secondary">Unknown</span>';
+                return;
+            }
+            let strength = 'Weak';
+            let badgeClass = 'bg-danger';
+
+            if (val.length >= 8) {
+                const hasNum = /[0-9]/.test(val);
+                const hasSpecial = /[^A-Za-z0-9]/.test(val);
+                const hasUpper = /[A-Z]/.test(val);
+                
+                if (hasNum && hasSpecial && hasUpper) {
+                    strength = 'Strong';
+                    badgeClass = 'bg-success';
+                } else if (hasNum || hasSpecial) {
+                    strength = 'Medium';
+                    badgeClass = 'bg-warning text-dark';
+                }
+            }
+
+            pwdStrengthText.innerHTML = `Password Strength: <span class="badge ${badgeClass}">${strength}</span>`;
+        });
+    </script>
+</body>
+</html>

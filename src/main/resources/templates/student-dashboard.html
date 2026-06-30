@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Placement Portal</title>
+    <!-- Google Fonts & Bootstrap -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --secondary-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            --dark-blue: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+
+        .navbar {
+            background: var(--dark-blue);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff;
+            padding: 40px 0;
+            border-radius: 0 0 24px 24px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            background: #ffffff;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-pills .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 10px 20px;
+            transition: all 0.3s;
+        }
+        .nav-pills .nav-link.active {
+            background: var(--primary-gradient);
+            color: #ffffff;
+        }
+        .nav-pills .nav-link:hover:not(.active) {
+            background-color: rgba(99, 102, 241, 0.08);
+            color: var(--primary-color);
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+        .status-applied { background-color: #fef3c7; color: #d97706; }
+        .status-shortlisted { background-color: #dbeafe; color: #2563eb; }
+        .status-selected { background-color: #dcfce7; color: #15803d; }
+        .status-rejected { background-color: #fee2e2; color: #b91c1c; }
+
+        .skill-tag {
+            background: #e2e8f0;
+            color: #475569;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .input-group-search {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/student/dashboard"><i class="fa-solid fa-graduation-cap me-2"></i>Student<span class="text-info">Dashboard</span></a>
+            <div class="ms-auto d-flex align-items-center">
+                <span class="text-light me-3 d-none d-md-inline" id="userHeaderName">Loading Student...</span>
+                <button onclick="handleLogout()" class="btn btn-outline-danger btn-sm px-3 rounded-pill">Sign Out</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Banner -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="fw-bold mb-2">Welcome Back, <span id="studentWelcomeName">Student</span>!</h2>
+                    <p class="mb-0 opacity-75" id="placementStatusText">Placement Status: Loading...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container mb-5">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <div class="col-lg-3 mb-4">
+                <div class="card p-3 shadow-sm">
+                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                        <button class="nav-link active mb-2 text-start" id="tab-jobs" data-bs-toggle="pill" data-bs-target="#panel-jobs" type="button" role="tab"><i class="fa-solid fa-briefcase me-2"></i>Browse Jobs</button>
+                        <button class="nav-link mb-2 text-start" id="tab-profile" data-bs-toggle="pill" data-bs-target="#panel-profile" type="button" role="tab"><i class="fa-solid fa-user me-2"></i>My Profile</button>
+                        <button class="nav-link mb-2 text-start" id="tab-applications" data-bs-toggle="pill" data-bs-target="#panel-applications" type="button" role="tab"><i class="fa-solid fa-paper-plane me-2"></i>Track Applications</button>
+                        <button class="nav-link mb-2 text-start" id="tab-interviews" data-bs-toggle="pill" data-bs-target="#panel-interviews" type="button" role="tab"><i class="fa-solid fa-calendar-days me-2"></i>Interviews</button>
+                        <button class="nav-link text-start" id="tab-security" data-bs-toggle="pill" data-bs-target="#panel-security" type="button" role="tab"><i class="fa-solid fa-shield-halved me-2"></i>Security</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Content Panels -->
+            <div class="col-lg-9">
+                <div class="tab-content" id="v-pills-tabContent">
+                    
+                    <!-- PANEL: BROWSE JOBS -->
+                    <div class="tab-pane fade show active" id="panel-jobs" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="fw-bold mb-0">Explore Opportunities</h4>
+                        </div>
+
+                        <!-- Search Filters -->
+                        <div class="card p-4 mb-4 shadow-sm">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="input-group input-group-search">
+                                        <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                                        <input type="text" id="searchJobQuery" class="form-control border-start-0" placeholder="Search by title, location, company, or skills...">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="number" id="searchMinSalary" class="form-control" placeholder="Min Salary (LPA)" style="border-radius: 12px; padding: 12px 16px;">
+                                </div>
+                                <div class="col-md-2">
+                                    <button onclick="loadJobs(0)" class="btn btn-primary w-100 py-2 rounded-3" style="background: var(--primary-gradient); border: none; height: 100%;">Filter</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Jobs List -->
+                        <div id="jobsList" class="row g-4">
+                            <!-- Dynamically Loaded -->
+                        </div>
+
+                        <!-- Pagination Controls -->
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <button id="prevBtn" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-pill" disabled onclick="prevPage()">Previous</button>
+                            <span id="pageInfo" class="fw-semibold text-muted">Page 1 of 1</span>
+                            <button id="nextBtn" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-pill" disabled onclick="nextPage()">Next</button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: MY PROFILE -->
+                    <div class="tab-pane fade" id="panel-profile" role="tabpanel">
+                        <div class="row">
+                            <!-- Profile Information Form -->
+                            <div class="col-md-7 mb-4">
+                                <div class="card p-4 shadow-sm h-100">
+                                    <div class="text-center mb-4">
+                                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle shadow-sm" style="width: 90px; height: 90px; background: rgba(99, 102, 241, 0.1); border: 2px solid #818cf8;">
+                                            <i class="fa-solid fa-user-graduate text-indigo fs-2" style="color: #4f46e5;"></i>
+                                        </div>
+                                        <h4 class="fw-bold mt-3 mb-0" id="profTitleName">Student Profile</h4>
+                                        <p class="text-muted fs-8 mb-0" id="profTitleUsername">@username</p>
+                                    </div>
+                                    <div id="profileAlert" class="alert alert-success d-none">Profile updated!</div>
+                                    <form id="profileForm">
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted fs-7">Full Name</label>
+                                            <input type="text" id="profName" class="form-control" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted fs-7">Email Address</label>
+                                            <input type="email" id="profEmail" class="form-control" required>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label text-muted fs-7">Phone Number</label>
+                                                <input type="text" id="profPhone" class="form-control" required>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label text-muted fs-7">Current CGPA</label>
+                                                <input type="number" id="profCgpa" class="form-control" step="0.01" min="0" max="10" required>
+                                            </div>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="form-label text-muted fs-7">Profile Skills (comma-separated)</label>
+                                            <input type="text" id="profSkills" class="form-control">
+                                        </div>
+                                        <button type="submit" class="btn btn-primary px-4 py-2 rounded-3" style="background: var(--primary-gradient); border: none;">Save Changes</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Resume Upload & Parsed Skills -->
+                            <div class="col-md-5 mb-4">
+                                <div class="card p-4 shadow-sm h-100">
+                                    <h4 class="fw-bold mb-4">Resume Parsing</h4>
+                                    
+                                    <div id="resumeStatus" class="alert alert-info py-2 fs-7 mb-3">No resume uploaded yet. Upload a PDF resume below.</div>
+
+                                    <form id="resumeForm" class="mb-4">
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted fs-7">Upload PDF Resume</label>
+                                            <input type="file" id="resumeFileInput" class="form-control" accept=".pdf" required>
+                                        </div>
+                                        <button type="submit" id="uploadResumeBtn" class="btn btn-outline-indigo w-100 btn-sm py-2" style="border-color: #818cf8; color: #4f46e5;">Upload and Parse</button>
+                                    </form>
+
+                                    <h5 class="fw-bold mb-3 fs-6">Extracted Technical Skills</h5>
+                                    <div id="parsedSkillsContainer">
+                                        <span class="text-muted fs-7">Skills will be parsed and displayed here.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: APPLICATIONS -->
+                    <div class="tab-pane fade" id="panel-applications" role="tabpanel">
+                        <div class="card p-4 shadow-sm">
+                            <h4 class="fw-bold mb-4">Track Job Applications</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Job Title</th>
+                                            <th>Company</th>
+                                            <th>Applied Date</th>
+                                            <th>Skills Matched</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="applicationsTableBody">
+                                        <!-- Dynamically Loaded -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: INTERVIEWS -->
+                    <div class="tab-pane fade" id="panel-interviews" role="tabpanel">
+                        <div class="card p-4 shadow-sm">
+                            <h4 class="fw-bold mb-4">Scheduled Interviews</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Company</th>
+                                            <th>Job Role</th>
+                                            <th>Date & Time</th>
+                                            <th>Location / Meet Link</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="interviewsTableBody">
+                                        <!-- Dynamically Loaded -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: SECURITY -->
+                    <div class="tab-pane fade" id="panel-security" role="tabpanel">
+                        <div class="card p-4 shadow-sm" style="max-width: 500px;">
+                            <h4 class="fw-bold mb-4">Change Password</h4>
+                            <div id="securityAlert" class="alert alert-success d-none">Password changed successfully!</div>
+                            <div id="securityError" class="alert alert-danger d-none"></div>
+                            
+                            <form id="changePasswordForm">
+                                <div class="mb-3">
+                                    <label class="form-label text-muted fs-7">Current Password</label>
+                                    <input type="password" id="oldPassword" class="form-control" required style="border-radius: 12px; padding: 12px 16px;">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted fs-7">New Password</label>
+                                    <input type="password" id="newPassword" class="form-control" required style="border-radius: 12px; padding: 12px 16px;">
+                                    <div class="mt-2 text-muted" id="pwdStrengthText">Password Strength: <span class="badge bg-secondary">Unknown</span></div>
+                                </div>
+                                <button type="submit" class="btn btn-primary px-4 py-2 rounded-3" style="background: var(--primary-gradient); border: none;">Update Password</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        let currentPage = 0;
+        const pageSize = 6;
+
+        // Fetch user data on startup
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProfile();
+            loadJobs(0);
+            loadApplications();
+            loadInterviews();
+        });
+
+        function handleLogout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+
+        async function loadProfile() {
+            try {
+                const res = await fetch('/api/student/profile', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) throw new Error("Could not load profile");
+                const data = await res.ok ? await res.json() : {};
+
+                document.getElementById('userHeaderName').textContent = data.name || data.user.username;
+                document.getElementById('studentWelcomeName').textContent = data.name || 'Student';
+                
+                document.getElementById('profTitleName').textContent = data.name || 'Student Profile';
+                document.getElementById('profTitleUsername').textContent = '@' + (data.user ? data.user.username : localStorage.getItem('username'));
+                
+                // Track globally if resume is uploaded
+                window.hasUploadedResume = !!data.resumePath;
+                
+                const placementStatus = document.getElementById('placementStatusText');
+                if (data.placed) {
+                    placementStatus.innerHTML = 'Placement Status: <span class="badge bg-success">Placed</span>';
+                } else {
+                    placementStatus.innerHTML = 'Placement Status: <span class="badge bg-secondary">Unplaced</span>';
+                }
+
+                // Fill form
+                document.getElementById('profName').value = data.name || '';
+                document.getElementById('profEmail').value = data.email || '';
+                document.getElementById('profPhone').value = data.phone || '';
+                document.getElementById('profCgpa').value = data.cgpa || '';
+                document.getElementById('profSkills').value = data.skills || '';
+
+                // Resume skills
+                const parsedSkills = document.getElementById('parsedSkillsContainer');
+                if (data.resumeSkills) {
+                    document.getElementById('resumeStatus').innerHTML = `Active Resume: <strong class="text-success">${data.resumePath.split(/[\\/]/).pop()}</strong>`;
+                    parsedSkills.innerHTML = '';
+                    data.resumeSkills.split(',').forEach(skill => {
+                        if (skill.trim()) {
+                            const span = document.createElement('span');
+                            span.className = 'skill-tag';
+                            span.textContent = skill.trim();
+                            parsedSkills.appendChild(span);
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Profile form submission
+        document.getElementById('profileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('profileAlert');
+            alertBox.classList.add('d-none');
+
+            const payload = {
+                name: document.getElementById('profName').value.trim(),
+                email: document.getElementById('profEmail').value.trim(),
+                phone: document.getElementById('profPhone').value.trim(),
+                cgpa: parseFloat(document.getElementById('profCgpa').value),
+                skills: document.getElementById('profSkills').value.trim()
+            };
+
+            try {
+                const res = await fetch('/api/student/profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error("Update failed");
+                alertBox.classList.remove('d-none');
+                loadProfile();
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        // Resume upload submission
+        document.getElementById('resumeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('resumeFileInput');
+            if (fileInput.files.length === 0) return;
+
+            const btn = document.getElementById('uploadResumeBtn');
+            btn.textContent = 'Parsing...';
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const res = await fetch('/api/student/resume/upload', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token },
+                    body: formData
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Upload failed");
+                
+                alert("Resume parsed successfully!");
+                loadProfile();
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                btn.textContent = 'Upload and Parse';
+                btn.disabled = false;
+                fileInput.value = '';
+            }
+        });
+
+        // Load Jobs
+        async function loadJobs(page) {
+            currentPage = page;
+            const query = document.getElementById('searchJobQuery').value;
+            const minSalary = document.getElementById('searchMinSalary').value;
+            
+            let url = `/api/jobs?page=${page}&size=${pageSize}`;
+            if (query) url += `&query=${encodeURIComponent(query)}`;
+            if (minSalary) url += `&minSalary=${minSalary}`;
+
+            try {
+                const res = await fetch(url, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+
+                const container = document.getElementById('jobsList');
+                container.innerHTML = '';
+
+                if (!data.content || data.content.length === 0) {
+                    container.innerHTML = '<div class="col-12"><p class="text-center text-muted">No jobs matching your criteria were found.</p></div>';
+                    document.getElementById('prevBtn').disabled = true;
+                    document.getElementById('nextBtn').disabled = true;
+                    document.getElementById('pageInfo').textContent = 'Page 1 of 1';
+                    return;
+                }
+
+                data.content.forEach(job => {
+                    const col = document.createElement('div');
+                    col.className = 'col-md-6';
+                    
+                    // Create list of requirement tags
+                    let reqTags = '';
+                    if (job.requirements) {
+                        job.requirements.split(',').forEach(req => {
+                            reqTags += `<span class="skill-tag">${req.trim()}</span>`;
+                        });
+                    }
+
+                    col.innerHTML = `
+                        <div class="card p-4 h-100 card-hover">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1">${job.title}</h5>
+                                    <p class="text-indigo fw-semibold mb-0" style="color: #4f46e5;"><i class="fa-solid fa-building me-1"></i>${job.company.name}</p>
+                                </div>
+                                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill"><i class="fa-solid fa-money-check-dollar me-1 text-success"></i>${job.salaryPackage} LPA</span>
+                            </div>
+                            <p class="text-muted fs-7 flex-grow-1">${job.description}</p>
+                            <div class="mb-3">${reqTags}</div>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="text-muted fs-8"><i class="fa-solid fa-location-dot me-1"></i>${job.location}</span>
+                                <button onclick="applyJob(${job.id})" class="btn btn-sm btn-primary px-3 rounded-pill" style="background: var(--primary-gradient); border: none;">Apply Now</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(col);
+                });
+
+                // Update pagination controls
+                document.getElementById('prevBtn').disabled = data.first;
+                document.getElementById('nextBtn').disabled = data.last;
+                document.getElementById('pageInfo').textContent = `Page ${data.number + 1} of ${data.totalPages}`;
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) loadJobs(currentPage - 1);
+        }
+
+        function nextPage() {
+            loadJobs(currentPage + 1);
+        }
+
+        async function applyJob(jobId) {
+            if (!window.hasUploadedResume) {
+                alert("Please upload your resume in the 'My Profile' tab before applying for jobs.");
+                return;
+            }
+            try {
+                const res = await fetch('/api/student/apply', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ jobId })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Failed to apply");
+                alert("Successfully applied to position!");
+                loadApplications();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function loadApplications() {
+            try {
+                const res = await fetch('/api/student/applications', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const apps = await res.json();
+                
+                const tableBody = document.getElementById('applicationsTableBody');
+                tableBody.innerHTML = '';
+
+                if (apps.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">You have not applied for any jobs yet.</td></tr>';
+                    return;
+                }
+
+                apps.forEach(app => {
+                    let statusClass = 'status-applied';
+                    if (app.status === 'SHORTLISTED') statusClass = 'status-shortlisted';
+                    if (app.status === 'SELECTED') statusClass = 'status-selected';
+                    if (app.status === 'REJECTED') statusClass = 'status-rejected';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="fw-bold">${app.job.title}</td>
+                        <td>${app.job.company.name}</td>
+                        <td>${app.appliedDate}</td>
+                        <td><span class="text-success fw-semibold fs-7">${app.resumeKeywords || 'None'}</span></td>
+                        <td><span class="status-badge ${statusClass}">${app.status}</span></td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadInterviews() {
+            try {
+                const res = await fetch('/api/student/interviews', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const interviews = await res.json();
+
+                const tableBody = document.getElementById('interviewsTableBody');
+                tableBody.innerHTML = '';
+
+                if (interviews.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No scheduled interviews.</td></tr>';
+                    return;
+                }
+
+                interviews.forEach(iv => {
+                    const tr = document.createElement('tr');
+                    const linkMarkup = iv.locationOrLink.startsWith('http') 
+                        ? `<a href="${iv.locationOrLink}" target="_blank">${iv.locationOrLink}</a>`
+                        : iv.locationOrLink;
+                    
+                    tr.innerHTML = `
+                        <td class="fw-bold">${iv.application.job.company.name}</td>
+                        <td>${iv.application.job.title}</td>
+                        <td>${iv.interviewDate.replace('T', ' ')}</td>
+                        <td>${linkMarkup}</td>
+                        <td><span class="badge bg-warning text-dark">${iv.status}</span></td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Change Password Form Listener
+        document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('securityAlert');
+            const errorBox = document.getElementById('securityError');
+            alertBox.classList.add('d-none');
+            errorBox.classList.add('d-none');
+
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            try {
+                const res = await fetch('/api/student/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ oldPassword, newPassword })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Failed to update password");
+                
+                alertBox.classList.remove('d-none');
+                document.getElementById('changePasswordForm').reset();
+                document.getElementById('pwdStrengthText').innerHTML = 'Password Strength: <span class="badge bg-secondary">Unknown</span>';
+            } catch (err) {
+                errorBox.textContent = err.message;
+                errorBox.classList.remove('d-none');
+            }
+        });
+
+        // Dynamic Password Strength check
+        document.getElementById('newPassword').addEventListener('input', function() {
+            const val = this.value;
+            const pwdStrengthText = document.getElementById('pwdStrengthText');
+            if (!val) {
+                pwdStrengthText.innerHTML = 'Password Strength: <span class="badge bg-secondary">Unknown</span>';
+                return;
+            }
+            let strength = 'Weak';
+            let badgeClass = 'bg-danger';
+
+            if (val.length >= 8) {
+                const hasNum = /[0-9]/.test(val);
+                const hasSpecial = /[^A-Za-z0-9]/.test(val);
+                const hasUpper = /[A-Z]/.test(val);
+                
+                if (hasNum && hasSpecial && hasUpper) {
+                    strength = 'Strong';
+                    badgeClass = 'bg-success';
+                } else if (hasNum || hasSpecial) {
+                    strength = 'Medium';
+                    badgeClass = 'bg-warning text-dark';
+                }
+            }
+
+            pwdStrengthText.innerHTML = `Password Strength: <span class="badge ${badgeClass}">${strength}</span>`;
+        });
+    </script>
+</body>
+</html>
